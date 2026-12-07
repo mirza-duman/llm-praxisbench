@@ -1,6 +1,6 @@
 # Praxis-Benchmark: Qwen 4 35B-A3B gegen Qwen3.8-27B
 
-Ein deutschsprachiger Benchmark mit 122 Aufgaben aus Banking und Finance, gerechnet lokal auf einer Grafikkarte mit der Engine Basalt. Beide Modelle laufen auf derselben Karte, mit derselben Engine und als NVFP4. Jedes Modell hat alle Aufgaben dreimal gelöst.
+Ein deutschsprachiger Benchmark mit 115 Aufgaben aus Banking und Finance, gerechnet lokal auf einer Grafikkarte mit der Engine Basalt, dazu 7 Fragen zu sehr langen Dokumenten. Beide Modelle laufen auf derselben Karte, mit derselben Engine und als NVFP4. Jedes Modell hat alle Aufgaben dreimal gelöst.
 
 ![Vergleich](ergebnisse/vergleich.png)
 
@@ -17,12 +17,29 @@ Mittelwert aus drei Durchläufen, in Klammern die Spanne:
 | Agent mit Bank-API | 8 | 7,3 (7–8) | 7,3 (7–8) |
 | Dokumente als Text | 28 | 27,0 (26–28) | 26,7 (26–28) |
 | Dokumente als Seitenbild | 28 | 26,7 (26–27) | 25,0 (25–25) |
-| Langkontext über 262K | 7 | 7,0 (7–7) | 0,0 (0–0) |
-| **Gesamt** | **122** | **115** | **107** |
-| Minuten pro Durchgang | | 39 | 196 |
-| Energie der GPU pro Durchgang | | 118 Wh | 655 Wh |
+| **Gesamt** | **115** | **108** | **107** |
+| Minuten pro Durchgang | | 29 | 165 |
+| Energie der GPU pro Durchgang | | 93 Wh | 553 Wh |
 
-Tempo ohne Denken, Token pro Sekunde beim Schreiben:
+Zusätzlich, nicht im Gesamt:
+
+| Block | Aufgaben | Qwen 4 35B-A3B (high) | Qwen3.8-27B (xhigh) |
+| --- | ---: | ---: | ---: |
+| Langkontext über 262K | 7 | 7,0 (7–7) | 0,0 (0–0) |
+| Minuten pro Durchgang | | 10 | 31 |
+| Energie der GPU pro Durchgang | | 25 Wh | 102 Wh |
+
+Der Langkontext zählt nicht zum Gesamt, weil das 27B mit 262K Token die Dokumente mit 500K bis 650K Token gar nicht vollständig lesen kann. Der Block zeigt also, was ein 1M-Kontext auf derselben Karte möglich macht, und ist kein fairer Vergleich der Antwortqualität.
+
+Tempo im Benchmark selbst, mit Denken (Median der Token pro Sekunde je Aufgabe):
+
+| Block | Qwen 4 35B-A3B (high) | Qwen3.8-27B (xhigh) |
+| --- | ---: | ---: |
+| Mathe, Logik, Code | 402 | 134 |
+| Finanzmathe | 534 | 171 |
+| Finanz-Code | 346 | 127 |
+
+Zum Vergleich das reine Schreibtempo mit ausgeschaltetem Denken (`tempo.py`). Es zeigt die Engine ohne den Einfluss, wie lange ein Modell nachdenkt:
 
 | Test | Qwen 4 35B-A3B | Qwen3.8-27B |
 | --- | ---: | ---: |
@@ -61,7 +78,7 @@ Jede Antwort endet mit einer Zeile `ANTWORT: …`, die Bewertung liest nur diese
 
 ## Selbst laufen lassen
 
-Voraussetzungen: Python 3.11 oder neuer, curl, poppler und ein OpenAI-kompatibler Server mit `/v1/chat/completions` und `/tokenize`.
+Voraussetzungen: Python 3.11 oder neuer, curl, poppler und ein OpenAI-kompatibler Server mit `/v1/chat/completions`. Für das Kürzen langer Dokumente (`MAX_PROMPT`) braucht der Lauf zusätzlich einen Tokenizer-Endpunkt, Standard ist `/tokenize`. Hinter llama-swap lautet er `/upstream/<modell>/tokenize` und wird über `TOKENIZE_PFAD` gesetzt.
 
 ```bash
 # Dokumente laden und aufbereiten (Text je Seite und Seitenbilder)
@@ -71,7 +88,7 @@ python3 dokumente/aufbereiten.py
 URL=http://127.0.0.1:8080 python3 praxis_lauf.py finanz <modell> high ergebnisse/roh/q4-finanz-r1.jsonl
 
 # Dokumentblöcke für ein Modell mit kleinerem Kontext
-URL=http://127.0.0.1:8080 MAX_TOKENS=40000 MAX_PROMPT=220000 python3 praxis_lauf.py dok_lang <modell> xhigh ergebnisse/roh/q27-dok_lang-r1.jsonl
+URL=http://127.0.0.1:8080 TOKENIZE_PFAD=/tokenize MAX_TOKENS=40000 MAX_PROMPT=220000 python3 praxis_lauf.py dok_lang <modell> xhigh ergebnisse/roh/q27-dok_lang-r1.jsonl
 
 # Tempo
 URL=http://127.0.0.1:8080 python3 tempo.py <modell> ergebnisse/tempo.jsonl
@@ -91,6 +108,7 @@ Die Aufgaben mit berechneten Lösungen erzeugen die Skripte in [`erzeugen/`](erz
 - Die erste Runde von Mathe, Logik, Code des 27B stammt aus einem früheren Lauf mit denselben Aufgaben und Einstellungen. Für diese Runde gibt es keine Energiewerte, die Energie des Blocks ist das Mittel der Runden 2 und 3.
 - Die veröffentlichten Tempowerte wurden mit gleich langen Texten aus anderen öffentlichen Berichten gemessen. `tempo.py` nutzt die Dokumente dieses Benchmarks, die Werte sind damit vergleichbar, aber nicht identisch.
 - Drei Durchläufe zeigen die Streuung, sind aber keine große Stichprobe. Einzelne Aufgaben kippen zwischen den Runden.
+- EUR-Lex lässt automatische Downloads oft nicht durch. Dann nennt `aufbereiten.py` die Datei, die im Browser geladen und unter `dokumente/pdf/` abgelegt werden muss.
 
 ## Lizenz
 
@@ -100,4 +118,4 @@ MIT, siehe [LICENSE](LICENSE). Das gilt für Code, Aufgaben und Ergebnisse, nich
 
 ## English summary
 
-A German-language benchmark with 122 tasks from banking and finance: financial math, finance code with hidden tests, instruction following, a tool-using agent against a simulated bank API, and questions on public bank, fund and regulatory documents as text, as page images and as full documents of 500K to 650K tokens. Qwen 4 35B-A3B (NVFP4, reasoning `high`) and Qwen3.8-27B (NVFP4, reasoning `xhigh`) ran on the same NVIDIA RTX PRO 4500 Blackwell (32 GB) with the Basalt engine, three runs each. Qwen 4 solved 115 of 122 tasks on average, Qwen3.8-27B 107, in 39 instead of 196 minutes per run and with 118 instead of 655 Wh of GPU energy. All tasks, scripts, raw results and the evaluation are in this repository; the documents are linked with checksums. License: MIT.
+A German-language benchmark with 115 tasks from banking and finance: financial math, finance code with hidden tests, instruction following, a tool-using agent against a simulated bank API, and questions on public bank, fund and regulatory documents as text and as page images. Seven extra questions on full documents of 500K to 650K tokens are reported separately. Qwen 4 35B-A3B (NVFP4, reasoning `high`) and Qwen3.8-27B (NVFP4, reasoning `xhigh`) ran on the same NVIDIA RTX PRO 4500 Blackwell (32 GB) with the Basalt engine, three runs each. Qwen 4 solved 108 of 115 tasks on average, Qwen3.8-27B 107, at roughly three times the token rate with thinking enabled, in 29 instead of 165 minutes per run and with 93 instead of 553 Wh of GPU energy. On the long documents Qwen 4 (1M context) answered all 7 questions; Qwen3.8-27B (262K context) cannot read them in full and is therefore not compared there. All tasks, scripts, raw results and the evaluation are in this repository; the documents are linked with checksums. License: MIT.

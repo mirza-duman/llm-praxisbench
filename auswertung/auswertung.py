@@ -27,6 +27,9 @@ NAMEN = {
     "dok_lang": "Langkontext über 262K",
 }
 RUNDEN = ["r1", "r2", "r3"]
+# Nicht im Gesamtwert: Das 27B kann Dokumente über 262K Token gar nicht vollständig lesen, der Block
+# zeigt also eine Fähigkeit und keinen fairen Vergleich. Er wird getrennt ausgewiesen.
+ZUSATZ = {"dok_lang"}
 KARTE = "g1"
 
 
@@ -113,6 +116,14 @@ def main():
                 "energie_abdeckung": f"{len(wh)}/{len(alle)}",
             }
         ergebnis["werte"][kurz] = je_block
+        vergleich = {b: w for b, w in je_block.items() if b not in ZUSATZ}
+        ergebnis.setdefault("gesamt", {})[kurz] = {
+            "bloecke": list(vergleich),
+            "aufgaben": sum(w["aufgaben"] for w in vergleich.values()),
+            "richtig_mittel": round(sum(w["richtig_mittel"] for w in vergleich.values()), 1),
+            "minuten_mittel": round(sum(w["minuten_mittel"] for w in vergleich.values()), 1),
+            "wh_mittel": round(sum(w["wh_je_runde_mittel"] for w in vergleich.values()), 1),
+        }
 
     json.dump(ergebnis, open(aus, "w"), ensure_ascii=False, indent=1)
 
@@ -120,18 +131,15 @@ def main():
         print(f"\n## {name}\n")
         print("| Block | Richtig (Mittel, Spanne) | Minuten je Runde | Median s/Aufgabe | Median Tokens | Median tok/s | Median Wh/Aufgabe | Wh je Runde |")
         print("|---|---|---|---|---|---|---|---|")
-        summe_r = summe_n = summe_min = summe_wh = 0
         for block, w in ergebnis["werte"][kurz].items():
             print(
                 f"| {NAMEN[block]} | {w['richtig_mittel']:g}/{w['aufgaben']} ({w['richtig_min']}–{w['richtig_max']}) "
                 f"| {w['minuten_mittel']} | {w['sekunden_median']} | {w['tokens_median']} | {w['tok_s_median']} "
                 f"| {w['wh_je_aufgabe_median']} | {w['wh_je_runde_mittel']} |"
             )
-            summe_r += w["richtig_mittel"]
-            summe_n += w["aufgaben"]
-            summe_min += w["minuten_mittel"]
-            summe_wh += w["wh_je_runde_mittel"] or 0
-        print(f"| **Gesamt** | **{summe_r:g}/{summe_n}** | **{summe_min:.0f}** | | | | | **{summe_wh:.0f}** |")
+        g = ergebnis["gesamt"][kurz]
+        print(f"| **Gesamt ohne Langkontext** | **{g['richtig_mittel']:g}/{g['aufgaben']}** | **{g['minuten_mittel']:.0f}** "
+              f"| | | | | **{g['wh_mittel']:.0f}** |")
 
 
 if __name__ == "__main__":

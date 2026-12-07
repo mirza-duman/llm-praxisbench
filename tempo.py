@@ -17,7 +17,7 @@ import urllib.request
 H = os.path.dirname(os.path.abspath(__file__))
 URL = os.environ.get("URL", "http://127.0.0.1:8080")
 TESTS = ["gespraech", "struktur", "prosa", "lesen8k", "lesen100k"]
-ZEICHEN_JE_TOKEN = 3.6
+ZEICHEN_JE_TOKEN = 3.9
 
 ITEM = {
     "type": "object",

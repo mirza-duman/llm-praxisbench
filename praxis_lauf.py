@@ -1,13 +1,14 @@
 """Praxis-Benchmark: führt einen Block für ein Modell aus und schreibt je Aufgabe eine JSON-Zeile (setzt nach Abbruch fort).
 Aufruf: praxis_lauf.py <block> <modell> <effort> <ausgabe.jsonl>
 Blöcke: ab (Mathe/Logik/Code), finanz, fincode, anweisung, agent, dok_text, dok_bild, dok_lang
-Umgebung: URL (Standard http://127.0.0.1:18085), MAX_PROMPT (Token-Grenze für Dokumente, z. B. 220000 beim 27B), MAX_TOKENS (Standard 100000)."""
+Umgebung: URL (Standard http://127.0.0.1:8080), MAX_PROMPT (Token-Grenze für Dokumente, z. B. 220000 beim 27B), MAX_TOKENS (Standard 100000),
+TOKENIZE_PFAD (Standard /tokenize, hinter llama-swap /upstream/<modell>/tokenize)."""
 import base64, json, os, re, subprocess, sys, tempfile, time, urllib.request
 from datetime import date
 from fractions import Fraction
 H = os.path.dirname(os.path.abspath(__file__)); sys.path[:0] = [H, os.path.join(H, "erzeugen"), os.path.join(H, "aufgaben", "schwer")]
 block, modell, effort, out = sys.argv[1:5]
-URL = os.environ.get("URL", "http://127.0.0.1:18085"); MAXT = int(os.environ.get("MAX_TOKENS", 100000)); MAXP = int(os.environ.get("MAX_PROMPT", 0))
+URL = os.environ.get("URL", "http://127.0.0.1:8080"); MAXT = int(os.environ.get("MAX_TOKENS", 100000)); MAXP = int(os.environ.get("MAX_PROMPT", 0))
 SCHLUSS = "\n\nDenke gründlich nach und prüfe dein Ergebnis. Schreibe die Endantwort als letzte Zeile im Format: ANTWORT: <Antwort>"
 
 def post(body, pfad="/v1/chat/completions", timeout=7200):
@@ -80,10 +81,15 @@ def texte():
     global TEXTE
     TEXTE = TEXTE or json.load(open(os.path.join(DOK, "texte.json"))); return TEXTE
 
+TOKENIZE_PFAD = os.environ.get("TOKENIZE_PFAD", "/tokenize"); SCHAETZUNG_GEMELDET = False
+
 def tokens(text):
+    global SCHAETZUNG_GEMELDET
     try:
-        r = post({"content": text}, f"/upstream/{modell}/tokenize", timeout=600); return len(r["tokens"])
-    except Exception:
+        r = post({"content": text}, TOKENIZE_PFAD, timeout=600); return len(r["tokens"])
+    except Exception as exc:
+        if not SCHAETZUNG_GEMELDET:
+            print(f"WARNUNG: {TOKENIZE_PFAD} nicht erreichbar ({exc}), Tokenzahl wird geschätzt", file=sys.stderr); SCHAETZUNG_GEMELDET = True
         return int(len(text) / 3.3)
 
 def kuerze(text, grenze):

@@ -242,5 +242,37 @@
     "energie_abdeckung": "21/21"
    }
   }
+ },
+ "gesamt": {
+  "q27": {
+   "bloecke": [
+    "ab",
+    "finanz",
+    "fincode",
+    "anweisung",
+    "agent",
+    "dok_text",
+    "dok_bild"
+   ],
+   "aufgaben": 115,
+   "richtig_mittel": 107.0,
+   "minuten_mittel": 165.0,
+   "wh_mittel": 552.9
+  },
+  "q4": {
+   "bloecke": [
+    "ab",
+    "finanz",
+    "fincode",
+    "anweisung",
+    "agent",
+    "dok_text",
+    "dok_bild"
+   ],
+   "aufgaben": 115,
+   "richtig_mittel": 108.0,
+   "minuten_mittel": 29.4,
+   "wh_mittel": 93.3
+  }
  }
 }
