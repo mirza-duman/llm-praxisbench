@@ -1,0 +1,92 @@
+[
+ {
+  "id": "m01",
+  "art": "zahl",
+  "frage": "Wie viele Permutationen (p1, ..., p10) der Zahlen 1 bis 10 gibt es, in denen für kein i gilt: p(i+1) = p(i) + 1?",
+  "soll": "1468457"
+ },
+ {
+  "id": "m02",
+  "art": "zahl",
+  "frage": "Auf wie viele Arten lässt sich ein Rechteck aus 3 x 12 Feldern lückenlos und überschneidungsfrei mit Dominosteinen der Größe 1 x 2 belegen?",
+  "soll": "2131"
+ },
+ {
+  "id": "m03",
+  "art": "zahl",
+  "frage": "Wie viele Teilmengen von {1, 2, ..., 30} (einschließlich der leeren Menge) haben eine Elementsumme, die durch 7 teilbar ist?",
+  "soll": "153391696"
+ },
+ {
+  "id": "m04",
+  "art": "zahl",
+  "frage": "Wie lauten die letzten sechs Ziffern der Zahl 2^(3^100)? Gib sie als sechsstellige Zahl an.",
+  "soll": "458752"
+ },
+ {
+  "id": "m05",
+  "art": "zahl",
+  "frage": "Ein fairer Würfel wird so lange geworfen, bis zum ersten Mal die Augenzahlen 6, 1, 6 direkt hintereinander (in dieser Reihenfolge) erscheinen. Wie viele Würfe sind im Erwartungswert nötig? Gib den exakten Wert an.",
+  "soll": "222"
+ },
+ {
+  "id": "m06",
+  "art": "zahl",
+  "frage": "Ein Weg führt von (0,0) nach (10,10) und macht nur Schritte (x,y) -> (x+1,y) oder (x,y) -> (x,y+1). Wie viele solche Wege gibt es, die keinen Gitterpunkt betreten, dessen beide Koordinaten Primzahlen sind?",
+  "soll": "2984"
+ },
+ {
+  "id": "m07",
+  "art": "zahl",
+  "frage": "Für wie viele ganze Zahlen k mit 1 <= k <= 1000 gibt es keine natürliche Zahl n, sodass n! im Dezimalsystem auf genau k Nullen endet?",
+  "soll": "199"
+ },
+ {
+  "id": "m08",
+  "art": "zahl",
+  "frage": "Wie viele geordnete Paare ganzer Zahlen (x, y) erfüllen x^2 + x*y + y^2 = 405769?",
+  "soll": "90"
+ },
+ {
+  "id": "m09",
+  "art": "zahl",
+  "frage": "Bestimme die Summe aller natürlichen Zahlen n mit 1 <= n <= 1000, für die n ein Teiler von 2^n + 1 ist.",
+  "soll": "1777"
+ },
+ {
+  "id": "m10",
+  "art": "zahl",
+  "frage": "Zwei Personen nehmen abwechselnd von einem Haufen eine positive Quadratzahl an Steinen weg (1, 4, 9, ...). Wer nicht mehr ziehen kann, verliert. Für wie viele Startgrößen n mit 1 <= n <= 300 verliert der Spieler, der zuerst zieht, bei optimalem Spiel beider Seiten?",
+  "soll": "50"
+ },
+ {
+  "id": "m11",
+  "art": "zahl",
+  "frage": "Eine Urne enthält 5 rote und 7 blaue Kugeln. Es wird ohne Zurücklegen gezogen, bis zum ersten Mal zwei rote Kugeln direkt nacheinander gezogen wurden, höchstens aber alle 12 Kugeln. Wie viele Ziehungen sind im Erwartungswert nötig? Gib das Ergebnis als vollständig gekürzten Bruch a/b an.",
+  "soll": "632/99"
+ },
+ {
+  "id": "m12",
+  "art": "zahl",
+  "frage": "Wie viele nicht kongruente Dreiecke mit ganzzahligen Seitenlängen und Umfang 100 gibt es (nicht entartet, also echte Dreiecksungleichung)?",
+  "soll": "208"
+ },
+ {
+  "id": "l01",
+  "art": "namen",
+  "frage": "Auf einer Insel leben Ritter, die immer die Wahrheit sagen, und Schurken, die immer lügen. Sechs Bewohner sagen:\nAnna: \"Mindestens einer von Emil und Bernd ist ein Schurke.\"\nBernd: \"Mindestens einer von Frieda und Emil ist ein Schurke.\"\nClara: \"Emil ist ein Schurke.\"\nDavid: \"Mindestens einer von Frieda und Clara ist ein Schurke.\"\nEmil: \"Mindestens einer von Frieda und David ist ein Schurke.\"\nFrieda: \"Wenn Emil ein Ritter ist, dann ist auch Anna ein Ritter.\"\nWer von ihnen ist ein Ritter? Gib die Namen der Ritter alphabetisch sortiert und durch Komma getrennt an.",
+  "soll": "Bernd, David, Emil"
+ },
+ {
+  "id": "l02",
+  "art": "namen",
+  "frage": "Auf einer Insel leben Ritter, die immer die Wahrheit sagen, und Schurken, die immer lügen. Sechs Bewohner sagen:\nAnna: \"Wenn Clara ein Ritter ist, dann ist auch Frieda ein Ritter.\"\nBernd: \"Frieda ist ein Schurke.\"\nClara: \"Wenn Emil ein Ritter ist, dann ist auch Frieda ein Ritter.\"\nDavid: \"Emil und Bernd sind vom selben Typ.\"\nEmil: \"David ist ein Schurke.\"\nFrieda: \"Wenn Clara ein Ritter ist, dann ist auch David ein Ritter.\"\nWer von ihnen ist ein Ritter? Gib die Namen der Ritter alphabetisch sortiert und durch Komma getrennt an.",
+  "soll": "Anna, Clara, David, Frieda"
+ },
+ {
+  "id": "l03",
+  "art": "zahl",
+  "frage": "Ein Zahlenschloss hat einen Code aus vier verschiedenen Ziffern (0 bis 9, die erste Ziffer darf 0 sein). Zu folgenden Versuchen ist die Bewertung bekannt:\n1387: 1 Ziffer(n) richtig und an der richtigen Stelle, 0 Ziffer(n) richtig, aber an der falschen Stelle\n3241: 1 Ziffer(n) richtig und an der richtigen Stelle, 1 Ziffer(n) richtig, aber an der falschen Stelle\n9084: 0 Ziffer(n) richtig und an der richtigen Stelle, 1 Ziffer(n) richtig, aber an der falschen Stelle\n7103: 0 Ziffer(n) richtig und an der richtigen Stelle, 2 Ziffer(n) richtig, aber an der falschen Stelle\n9605: 0 Ziffer(n) richtig und an der richtigen Stelle, 2 Ziffer(n) richtig, aber an der falschen Stelle\n8673: 0 Ziffer(n) richtig und an der richtigen Stelle, 1 Ziffer(n) richtig, aber an der falschen Stelle\nDer Code ist dadurch eindeutig bestimmt. Wie lautet er? Gib ihn als vierstellige Ziffernfolge an.",
+  "soll": "1260"
+ }
+]

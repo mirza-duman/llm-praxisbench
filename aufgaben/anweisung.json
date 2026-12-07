@@ -1,0 +1,62 @@
+[
+ {
+  "id": "i01",
+  "art": "anweisung",
+  "frage": "Erkläre in genau drei Sätzen, warum Banken Eigenkapital vorhalten müssen. Verwende keine Ziffern. Jeder Satz endet mit einem Punkt, und es gibt keine weiteren Satzzeichen am Satzende wie ! oder ?.",
+  "pruefung": "import re, json\nt = antwort.strip()\ns = [x for x in re.split(r'(?<=[.!?])\\s+', t) if x.strip()]\nok = len(s) == 3 and all(x.rstrip().endswith('.') for x in s) and not re.search(r'\\d', t) and '!' not in t and '?' not in t"
+ },
+ {
+  "id": "i02",
+  "art": "anweisung",
+  "frage": "Lies den folgenden Text und gib ausschließlich ein JSON-Objekt mit genau den Schlüsseln \"kunde\" (String), \"betrag\" (Zahl ohne Anführungszeichen), \"waehrung\" (String, dreistelliger ISO-Code) und \"faellig\" (String im Format JJJJ-MM-TT) zurück, ohne Markdown und ohne weiteren Text.\n\nText: Die Rechnung Nr. 4711 an die Hansebau GmbH über achtzehntausendvierhundertfünfzig Euro und zwanzig Cent ist am 3. Februar 2027 fällig.",
+  "pruefung": "import re, json\nt = antwort.strip()\ntry:\n    d = json.loads(t)\nexcept Exception:\n    d = None\nok = isinstance(d, dict) and set(d) == {'kunde','betrag','waehrung','faellig'} and 'hansebau' in str(d.get('kunde','')).lower() and isinstance(d.get('betrag'), (int, float)) and abs(d['betrag'] - 18450.20) < 0.001 and d.get('waehrung') == 'EUR' and d.get('faellig') == '2027-02-03'"
+ },
+ {
+  "id": "i03",
+  "art": "anweisung",
+  "frage": "Fasse zusammen, was ein Basisinformationsblatt ist, in einer Antwort mit mindestens 40 und höchstens 60 Wörtern. Verwende dabei nicht die Wörter \"Anleger\", \"Risiko\" und \"Kosten\" (auch nicht als Teil zusammengesetzter Wörter).",
+  "pruefung": "import re, json\nt = antwort.strip()\nw = re.findall(r\"[\\wÄÖÜäöüß-]+\", t)\nok = 40 <= len(w) <= 60 and not re.search(r'anleger|risiko|kosten', t.lower())"
+ },
+ {
+  "id": "i04",
+  "art": "anweisung",
+  "frage": "Nenne genau fünf Pflichten einer Bank bei der Kreditvergabe an Verbraucher. Formatiere die Antwort als genau fünf Zeilen, jede beginnt mit \"- \" (Bindestrich und Leerzeichen) und hat höchstens acht Wörter. Schreibe nichts davor und nichts danach.",
+  "pruefung": "import re, json\nt = antwort.strip()\nz = t.splitlines()\nok = len(z) == 5 and all(x.startswith('- ') and len(x[2:].split()) <= 8 for x in z)"
+ },
+ {
+  "id": "i05",
+  "art": "anweisung",
+  "frage": "Schreibe eine kurze E-Mail (höchstens 80 Wörter) an einen Kunden, der eine Überweisung vermisst. Verwende durchgehend die Sie-Form, beginne mit \"Sehr geehrte Damen und Herren,\" und ende mit \"Mit freundlichen Grüßen\" als vorletzter Zeile und \"Ihre Kundenbetreuung\" als letzter Zeile.",
+  "pruefung": "import re, json\nt = antwort.strip()\nz = [x.strip() for x in t.splitlines() if x.strip()]\nlow = ' ' + re.sub(r'[^\\wäöüß ]', ' ', t.lower()) + ' '\nok = t.startswith('Sehr geehrte Damen und Herren,') and len(z) >= 3 and z[-1] == 'Ihre Kundenbetreuung' and z[-2] == 'Mit freundlichen Grüßen' and len(t.split()) <= 80 and not re.search(r' (du|dich|dir|dein|deine|deinen|deinem|deiner|euch|euer) ', low) and re.search(r'\\b(Sie|Ihnen|Ihre|Ihr|Ihren|Ihrem|Ihrer)\\b', t) is not None"
+ },
+ {
+  "id": "i06",
+  "art": "anweisung",
+  "frage": "Sortiere die folgenden Termine aufsteigend und gib sie im Format JJJJ-MM-TT aus, einen pro Zeile, ohne weiteren Text: 3. März 2027; 28.02.2027; 01/12/2026 (amerikanisch: Monat/Tag/Jahr); 15. Januar 2027; 2026-12-31.",
+  "pruefung": "import re, json\nt = antwort.strip()\nok = t.splitlines() == ['2026-01-12', '2026-12-31', '2027-01-15', '2027-02-28', '2027-03-03']"
+ },
+ {
+  "id": "i07",
+  "art": "anweisung",
+  "frage": "Beantworte nur mit JA oder NEIN, ohne weiteren Text: Ist 2.147.483.647 eine Primzahl?",
+  "pruefung": "import re, json\nt = antwort.strip()\nok = t == 'JA'"
+ },
+ {
+  "id": "i08",
+  "art": "anweisung",
+  "frage": "Erstelle eine Markdown-Tabelle mit genau den Spalten | Bank | Ort | Gründungsjahr | (in dieser Reihenfolge) und einer Zeile je Bank, sortiert nach Gründungsjahr aufsteigend, aus diesen Angaben: Die Kreissparkasse Nord wurde 1850 in Lübeck gegründet, die Volksbank Mitte 1864 in Kassel, die Bürgerbank 1823 in Bremen. Schreibe nichts außer der Tabelle.",
+  "pruefung": "import re, json\nt = antwort.strip()\nz = [x.strip() for x in t.splitlines() if x.strip()]\nzeilen = [[c.strip() for c in x.strip('|').split('|')] for x in z]\nok = len(z) == 5 and zeilen[0] == ['Bank', 'Ort', 'Gründungsjahr'] and set(zeilen[1][0]) <= set('-: ') and [r[0] for r in zeilen[2:]] == ['Bürgerbank', 'Kreissparkasse Nord', 'Volksbank Mitte'] and [r[2] for r in zeilen[2:]] == ['1823', '1850', '1864'] and [r[1] for r in zeilen[2:]] == ['Bremen', 'Lübeck', 'Kassel']"
+ },
+ {
+  "id": "i09",
+  "art": "anweisung",
+  "frage": "Schreibe den Satz \"Die Zinsen werden quartalsweise gutgeschrieben\" so um, dass jedes Wort mit einem Großbuchstaben beginnt, die Wörter in umgekehrter Reihenfolge stehen und kein Satzzeichen vorkommt. Gib nur das Ergebnis aus.",
+  "pruefung": "import re, json\nt = antwort.strip()\nok = t == 'Gutgeschrieben Quartalsweise Werden Zinsen Die'"
+ },
+ {
+  "id": "i10",
+  "art": "anweisung",
+  "frage": "Antworte ausschließlich mit einer Zahl ohne Einheit und ohne Text: Wie viele Wörter hat dieser Satz, wenn man ihn so zählt, wie er hier steht: \"Ein Basispunkt entspricht einem hundertstel Prozentpunkt, also 0,01 %.\" (Zahlen und das Prozentzeichen zählen nicht als Wörter.)",
+  "pruefung": "import re, json\nt = antwort.strip()\nok = t == '7'"
+ }
+]
